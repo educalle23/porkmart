@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Detail | PorkMart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/" class="logo">PorkMart</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/catalog/">Catalog</a>
+        <a href="/cart/" class="cart-link">
+          Cart <span class="cart-badge" hidden>0</span>
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="product-detail" class="product-detail"></section>
+
+      <section class="recipe-section">
+        <h2>Recipe ideas</h2>
+        <ul id="recipe-ideas" class="recipe-grid"></ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 PorkMart. Academic project — WDD 330.</p>
+    </footer>
+
+    <script type="module" src="/src/js/product.js"></script>
+  </body>
+</html>

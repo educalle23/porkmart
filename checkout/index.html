@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout | PorkMart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/" class="logo">PorkMart</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/catalog/">Catalog</a>
+        <a href="/cart/" class="cart-link">
+          Cart <span class="cart-badge" hidden>0</span>
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Checkout</h1>
+
+      <section class="checkout-step" data-step="1">
+        <h2>1. Review your order</h2>
+        <ul id="checkout-cart-list"></ul>
+        <p>Total: <span id="checkout-total">$0.00</span></p>
+        <button id="to-address-step" class="btn btn--primary">Continue</button>
+      </section>
+
+      <section class="checkout-step" data-step="2" hidden>
+        <h2>2. Delivery address</h2>
+        <form id="address-form">
+          <label>Street <input type="text" name="street" required /></label>
+          <label>City <input type="text" name="city" required /></label>
+          <label>Latitude <input type="number" step="any" name="lat" required /></label>
+          <label>Longitude <input type="number" step="any" name="lng" required /></label>
+          <button type="submit" class="btn btn--primary">Check delivery zone</button>
+        </form>
+      </section>
+
+      <section class="checkout-step" data-step="3" hidden>
+        <h2>3. Confirm order</h2>
+        <button id="confirm-order-btn" class="btn btn--primary">Confirm order</button>
+      </section>
+
+      <section class="checkout-step" data-step="4" hidden>
+        <h2>Thanks for your order!</h2>
+        <div id="order-confirmation"></div>
+      </section>
+
+      <div id="delivery-map" style="display:none;"></div>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 PorkMart. Academic project — WDD 330.</p>
+    </footer>
+
+    <script type="module" src="/src/js/checkout.js"></script>
+  </body>
+</html>
