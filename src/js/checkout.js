@@ -1,13 +1,15 @@
 // checkout.js — drives the step-by-step checkout flow (cart review,
 // address, confirmation) and temporarily stores the address in
-// sessionStorage.
+// sessionStorage. The address step only asks for street + city; Google's
+// Geocoder turns that into coordinates behind the scenes.
 
 import { getCart, getCartTotal, clearCart, updateCartBadge } from "./cart.js";
 import { qs, showToast, renderListWithTemplate } from "./ui.js";
-import { checkAddressInZone } from "./maps.js";
+import { geocodeAddress, isAddressInDeliveryZone, initDeliveryMap } from "./maps.js";
 
 const ADDRESS_KEY = "porkmart-checkout-address";
 let currentStep = 1;
+let mapInitialized = false;
 
 function cartReviewTemplate(item) {
   return `
@@ -33,26 +35,54 @@ function goToStep(step) {
     section.hidden = Number(section.dataset.step) !== step;
   });
   currentStep = step;
+
+  if (step === 2 && !mapInitialized) {
+    initDeliveryMap();
+    mapInitialized = true;
+  }
 }
 
-function handleAddressSubmit(event) {
+async function handleAddressSubmit(event) {
   event.preventDefault();
   const form = event.target;
-  const address = {
-    street: form.street.value,
-    city: form.city.value,
-    lat: Number(form.lat.value),
-    lng: Number(form.lng.value),
-  };
+  const submitButton = form.querySelector("button[type=submit]");
 
-  const inZone = checkAddressInZone(address.lat, address.lng);
-  if (!inZone) {
-    showToast("That address is outside our delivery zone", "error");
-    return;
+  const street = form.street.value;
+  const city = form.city.value;
+  const fullAddress = `${street}, ${city}`;
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Checking address...";
+
+  try {
+    const location = await geocodeAddress(fullAddress);
+
+    if (!location) {
+      showToast(
+        "We couldn't find that address, please double-check it",
+        "error",
+      );
+      return;
+    }
+
+    const inZone = isAddressInDeliveryZone(location.lat, location.lng);
+    if (!inZone) {
+      showToast("That address is outside our delivery zone", "error");
+      return;
+    }
+
+    sessionStorage.setItem(
+      ADDRESS_KEY,
+      JSON.stringify({ street, city, ...location }),
+    );
+    goToStep(3);
+  } catch (error) {
+    console.error("Checkout address error:", error);
+    showToast("Something went wrong checking your address", "error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Check delivery zone";
   }
-
-  sessionStorage.setItem(ADDRESS_KEY, JSON.stringify(address));
-  goToStep(3);
 }
 
 function handleConfirmOrder() {
@@ -61,7 +91,7 @@ function handleConfirmOrder() {
   if (summary) {
     summary.innerHTML = `
       <p>Order confirmed for a total of $${getCartTotal().toFixed(2)}.</p>
-      <p>It will be delivered to: ${address.street ?? ""}, ${address.city ?? ""}.</p>
+      <p>It will be delivered to: ${address.formattedAddress ?? `${address.street ?? ""}, ${address.city ?? ""}`}.</p>
     `;
   }
   clearCart();
